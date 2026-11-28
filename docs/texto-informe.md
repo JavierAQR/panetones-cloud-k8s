@@ -78,6 +78,12 @@ borrar un Pod, el ReplicaSet crea su reemplazo, la sonda de disponibilidad evita
 Service dirige las solicitudes a la réplica restante. **[ACTUALIZAR]** Comparar estos tiempos con el RTO y el RPO oficiales, y con la
 disponibilidad objetivo (provisional: 99.9%).
 
+**Problema detectado y corregido.** En un ensayo posterior apareció un error 502 aislado, sin relación con el Pod borrado. La causa
+**probable, no demostrada** (no se logró reproducir), es que el servidor cerraba las conexiones inactivas a los 5 s y el Ingress las
+conserva 60 s. Se amplió el límite del servidor a 75 s. Las tablas anteriores corresponden a las imágenes previas (API 0.2.0). Con las
+corregidas (API 0.2.1; tienda y seguimiento 0.1.1) se repitió una vez cada prueba: carga con 12 usuarios (3 263 pedidos, 0 fallidos,
+p95 de 178 ms, hasta 5 réplicas) y falla de un Pod (6.30 s, 0 de 199 fallidas).
+
 ## 7. Decisión de diseño: Redis
 
 Si los pedidos se guardaran en la memoria de cada réplica, una consulta podría llegar a otra que no los tiene, y se perderían al borrar
@@ -93,8 +99,8 @@ los pedidos responden con error 503 y el catálogo sigue disponible. En producci
 - **Muestra pequeña** (5 y 3 repeticiones) y generador de carga en el mismo equipo: los tiempos describen este prototipo y no un
   entorno de producción.
 - **Supuestos provisionales [ACTUALIZAR]:** demanda, disponibilidad, RTO y RPO.
-- **Error aislado.** En un ensayo posterior de la demostración apareció una respuesta 502 sin relación con el Pod borrado: un Pod
-  activo cerró una conexión que el Ingress iba a reutilizar. No ocurrió en las pruebas oficiales.
+- **Reloj.** El reloj interno de la máquina virtual de Docker iba un 10% más lento que el de Windows. Los tiempos de este informe se
+  midieron con Windows; los del panel (p95) y las esperas internas usan el de la máquina virtual.
 - Redis graba cada segundo: una caída brusca podría perder el último segundo de pedidos.
 
 ## 9. Relación con el curso

@@ -22,7 +22,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: seguimiento-delivery
-          image: panetones/seguimiento-delivery:0.1.0
+          image: panetones/seguimiento-delivery:0.1.1
           # La imagen es local (minikube image load): no se busca en Docker Hub.
           imagePullPolicy: Never
           ports:

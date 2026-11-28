@@ -1,0 +1,15 @@
+Reloj de la VM de Docker frente al de Windows
+Hora de Lima: 2026-11-28T17:38:01-0500
+  10.0s Windows | tramo: Windows  10.00  VM monotonico   9.00  VM pared  12.34 | desfase VM-Windows +1.43s | ida y vuelta 2 ms
+  20.0s Windows | tramo: Windows  10.00  VM monotonico   9.00  VM pared   9.00 | desfase VM-Windows +0.43s | ida y vuelta 3 ms
+  30.0s Windows | tramo: Windows  10.00  VM monotonico   9.00  VM pared   9.00 | desfase VM-Windows -0.57s | ida y vuelta 3 ms
+  40.0s Windows | tramo: Windows  10.00  VM monotonico   9.00  VM pared  12.33 | desfase VM-Windows +1.76s | ida y vuelta 2 ms
+  50.0s Windows | tramo: Windows  10.00  VM monotonico   9.00  VM pared   9.00 | desfase VM-Windows +0.76s | ida y vuelta 2 ms
+  60.0s Windows | tramo: Windows  10.00  VM monotonico   9.00  VM pared   9.00 | desfase VM-Windows -0.24s | ida y vuelta 2 ms
+  70.0s Windows | tramo: Windows  10.00  VM monotonico   9.00  VM pared  12.34 | desfase VM-Windows +2.10s | ida y vuelta 2 ms
+  80.0s Windows | tramo: Windows  10.00  VM monotonico   9.00  VM pared   9.00 | desfase VM-Windows +1.10s | ida y vuelta 3 ms
+  90.0s Windows | tramo: Windows  10.00  VM monotonico   9.00  VM pared   9.00 | desfase VM-Windows +0.10s | ida y vuelta 2 ms
+ 100.0s Windows | tramo: Windows  10.00  VM monotonico   9.00  VM pared   9.00 | desfase VM-Windows -0.90s | ida y vuelta 2 ms
+ 110.0s Windows | tramo: Windows  10.00  VM monotonico   9.00  VM pared  12.33 | desfase VM-Windows +1.43s | ida y vuelta 3 ms
+ 120.0s Windows | tramo: Windows  10.00  VM monotonico   9.00  VM pared   9.00 | desfase VM-Windows +0.43s | ida y vuelta 3 ms
+TOTAL Windows 120.04  VM monotonico 108.03  VM pared 121.37

@@ -9,4 +9,6 @@ COPY app ./app
 USER 10001
 EXPOSE 8000
 # Forma exec: uvicorn es PID 1, recibe SIGTERM y cierra limpio.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# 75 s: mayor que los 60 s que el Ingress conserva conexiones inactivas, para que las cierre él
+# y no el servidor (con los 5 s por defecto, podía reutilizar una recién cerrada y dar 502).
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-keep-alive", "75"]

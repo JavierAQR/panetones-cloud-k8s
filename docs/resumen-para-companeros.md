@@ -21,8 +21,9 @@ Tres servicios (`tienda-web`, `api-pedidos`, `seguimiento-delivery`) y Redis, en
 | Pedidos perdidos en las pruebas de falla | **0** | `falla-*-resumen.csv` |
 | Alerta de réplicas (< 2) | Activa a los 49.2 s, resuelta después; 0 de 1 136 fallidas | `falla-alerta-b-log.txt` |
 | Alerta de CPU (> 70%) | Se activó y se resolvió (12 usuarios) | `alerta-cpu-vus12.csv` |
+| Tras corregir el 502 (1 vez) | 12 usuarios: 3 263 pedidos, 0 fallidos, p95 178 ms, **5** réplicas. Falla: 6.30 s, 0 de 199 | `*keepalive75*` |
 
-Los tres valores con barras son mínimo / promedio / máximo.
+Barras: mínimo / promedio / máximo. La última fila usa API 0.2.1 y tienda/seguimiento 0.1.1; el resto, API 0.2.0 y los otros 0.1.0.
 
 ## Decisiones
 
@@ -35,9 +36,9 @@ Los tres valores con barras son mínimo / promedio / máximo.
 - **Sí:** "El sistema escaló y se recuperó sin solicitudes fallidas al borrar un Pod de la API".
 - **Sí:** "La prueba es de estrés: en promedio, unas 18 veces el pico provisional". **[ACTUALIZAR]**
 - **No:** "Siempre escala a 4". Varía: la prueba oficial llegó a 4 y la de 12 usuarios a 5.
-- **No:** "Soporta la caída de un nodo" ni "no tiene puntos únicos de falla".
-- **No:** "Resiste cortes bruscos". Solo se probó el borrado ordenado de Pods.
-- **No:** "Nunca falla una solicitud". En un ensayo posterior hubo un 502 aislado (ver limitaciones del informe).
+- **No:** "Soporta la caída de un nodo", "no tiene puntos únicos de falla" ni "resiste cortes bruscos" (solo borrado ordenado).
+- **No:** "Nunca falla una solicitud". Hubo un 502 aislado, **detectado y corregido** (cierre a los 5 s, ampliado a 75 s; causa
+  **probable, no demostrada**).
 - **No:** "Cumple 99.9%". La disponibilidad no se midió.
 
 ## Qué necesito de ustedes
@@ -45,7 +46,6 @@ Los tres valores con barras son mínimo / promedio / máximo.
 | De quién | Qué | Para qué |
 |---|---|---|
 | Integrante 2 | Pedidos/hora normal y pico, disponibilidad, RTO y RPO oficiales | Reemplazar lo marcado con **[ACTUALIZAR]** |
-| Integrante 2 | Confirmar que el diagrama coincide con su arquitectura en la nube | Coherencia del informe |
-| Integrante 3 | Ubicar el texto, el diagrama y las capturas en el informe y la PPT | Entrega final |
+| Integrantes 2 y 3 | Revisar el diagrama; ubicar el texto, el diagrama y las capturas en el informe y la PPT | Entrega final |
 
 Supuestos **provisionales**, que no deben figurar como definitivos: 50 pedidos/hora normal, 1 500 en pico, 99.9% de disponibilidad.

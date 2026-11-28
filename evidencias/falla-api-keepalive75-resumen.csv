@@ -1,0 +1,2 @@
+ejecucion,hora_lima,pod_borrado,pod_nuevo,replicas_deseadas,recuperacion_s,peticiones,lecturas_200,escrituras_201,fallidas,codigos_fallidos,corte_s,primer_fallo_s,vuelve_s,pedido_previo_http,pedidos_confirmados,pedidos_perdidos
+1,2026-11-28T17:35:41.132-05:00,api-pedidos-65d6548989-z4n8z,api-pedidos-65d6548989-l9sbh,2,6.30,199,174,25,0,,0.00,,,200,34,0

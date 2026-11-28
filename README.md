@@ -49,12 +49,12 @@ minikube addons enable ingress
 minikube addons enable metrics-server
 
 # 2. Imágenes
-docker build -t panetones/api-pedidos:0.2.0 services/api-pedidos
-docker build -t panetones/seguimiento-delivery:0.1.0 services/seguimiento-delivery
-docker build -t panetones/tienda-web:0.1.0 services/tienda-web
-minikube image load panetones/api-pedidos:0.2.0
-minikube image load panetones/seguimiento-delivery:0.1.0
-minikube image load panetones/tienda-web:0.1.0
+docker build -t panetones/api-pedidos:0.2.1 services/api-pedidos
+docker build -t panetones/seguimiento-delivery:0.1.1 services/seguimiento-delivery
+docker build -t panetones/tienda-web:0.1.1 services/tienda-web
+minikube image load panetones/api-pedidos:0.2.1
+minikube image load panetones/seguimiento-delivery:0.1.1
+minikube image load panetones/tienda-web:0.1.1
 
 # 3. Aplicación (el namespace va primero por orden alfabético: 00-)
 kubectl wait --namespace ingress-nginx --for=condition=ready pod --selector=app.kubernetes.io/component=controller --timeout=300s
@@ -160,9 +160,9 @@ Indica en pantalla qué es `[MANUAL]`, `[AUTO]` o `[CAPTURA]`. Guarda sus salida
 ```powershell
 docker network create panetones-net
 docker run -d --name redis --network panetones-net redis:8.2.11-alpine
-docker run -d --name api-pedidos --network panetones-net -p 127.0.0.1:8001:8000 -e CPU_WORK_MS=50 panetones/api-pedidos:0.2.0
-docker run -d --name seguimiento-delivery --network panetones-net -p 127.0.0.1:8002:8000 panetones/seguimiento-delivery:0.1.0
-docker run -d --name tienda-web --network panetones-net -p 127.0.0.1:8000:8000 panetones/tienda-web:0.1.0
+docker run -d --name api-pedidos --network panetones-net -p 127.0.0.1:8001:8000 -e CPU_WORK_MS=50 panetones/api-pedidos:0.2.1
+docker run -d --name seguimiento-delivery --network panetones-net -p 127.0.0.1:8002:8000 panetones/seguimiento-delivery:0.1.1
+docker run -d --name tienda-web --network panetones-net -p 127.0.0.1:8000:8000 panetones/tienda-web:0.1.1
 Start-Sleep 5
 8000, 8001, 8002 | ForEach-Object { Invoke-RestMethod "http://localhost:$_/health" } | Format-List
 $cuerpo = '{"cliente":"Ana","direccion":"Av. Lima 1","items":[{"producto_id":"clasico","cantidad":2}]}'
@@ -187,14 +187,29 @@ minikube delete    # elimina el clúster, los pedidos y el historial de métrica
 `minikube delete` no borra las imágenes de Docker ni la carpeta `evidencias/`. Para quitar solo el monitoreo:
 `helm uninstall kps -n monitoring`.
 
-## 7. Limitaciones
+## 7. Versiones de imagen y problema del 502 (detectado y corregido)
+
+| Pruebas en `evidencias/` | api-pedidos | tienda-web y seguimiento |
+|---|---|---|
+| Carga oficial, `-2` y `-vus12`; fallas `falla-api-*` (serie de 5), `falla-redis-*` y `falla-alerta-b-*`; `keepalive-antes.csv` | 0.2.0 | 0.1.0 |
+| `k6-resultado-vus12-keepalive75.txt`, `hpa-timeline-vus12-keepalive75.csv`, `alerta-cpu-vus12-keepalive75.csv`, `falla-api-keepalive75-*`, `keepalive-timeout-75.txt` | **0.2.1** | **0.1.1** |
+
+En un ensayo de la demo apareció un 502 aislado. **Causa probable, no demostrada:** Uvicorn cerraba las conexiones inactivas a los
+5 s y el Ingress las conserva 60 s, así que podía reutilizar una recién cerrada. Se intentó reproducir con
+`scripts/probar_keepalive.py` y no se logró (`keepalive-antes.csv`: 2 400 respuestas, ninguna 502).
+
+**Corrección:** `--timeout-keep-alive 75` en los 3 Dockerfile, mayor que los 60 s del Ingress. Después no hubo ningún 502, pero el
+fallo era tan poco frecuente que una sola ejecución no prueba que el cambio sea la causa.
+
+## 8. Limitaciones
 
 - **Un solo nodo:** todo corre en una máquina; si cae, cae todo. La falla de un nodo **no se probó**: un segundo nodo no cabía en la RAM del equipo.
 - **Redis** tiene una sola réplica: mientras su Pod se recrea, los pedidos responden 503. Graba cada segundo, así que una caída
   brusca puede perder el último segundo. Los pedidos caducan a las 24 h. No tiene contraseña (solo es accesible en el clúster).
 - **Falla ordenada:** `kubectl delete pod` avisa al Pod y respeta el `preStop`; no equivale a un corte brusco.
 - **Cifras:** pocas repeticiones, y k6 en el mismo equipo que el clúster. Los supuestos de demanda son provisionales.
-- **502 aislado:** Uvicorn puede cerrar una conexión inactiva justo cuando el Ingress la reutiliza. Se vio una vez en un ensayo.
+- **Reloj de la VM:** en el equipo de pruebas, el reloj interno de Docker iba un 10% más lento que el de Windows
+  (`evidencias/reloj-vm.txt`). k6 y los scripts miden con Windows. El p95 de Grafana y las esperas internas usan el de la VM.
 - **Seguimiento simulado:** acepta cualquier ID con formato válido, sin comprobar que el pedido exista.
 - **Precios** en `api-pedidos` (los que se cobran) y copiados en `tienda-web` (los que se muestran).
 - **Monitoreo:** el historial se pierde si se recrea el Pod de Prometheus, y Alertmanager no envía avisos: se ven en su web.

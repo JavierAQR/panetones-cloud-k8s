@@ -23,7 +23,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api-pedidos
-          image: panetones/api-pedidos:0.2.0
+          image: panetones/api-pedidos:0.2.1
           # La imagen es local (minikube image load): no se busca en Docker Hub.
           imagePullPolicy: Never
           ports:

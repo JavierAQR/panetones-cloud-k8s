@@ -1,0 +1,21 @@
+17:35:11.908  === PRUEBA falla-api-keepalive75  objetivo=api  repeticiones=1  2026-11-28T17:35:11.894-05:00 (hora de Lima) ===
+17:35:11.914  --- Ejecucion 1 de 1 ---
+17:35:11.916  Esperando un estado estable...
+17:35:35.430  (a) Estado inicial
+17:35:35.567      HPA api-pedidos: cpu=1%/60% deseadas=2 actuales=2
+17:35:35.676      api-pedidos-65d6548989-sgzsn            1/1   Running   0     22m
+17:35:35.679      api-pedidos-65d6548989-z4n8z            1/1   Running   0     22m
+17:35:35.681      redis-6c5d6dcf95-s42mw                  1/1   Running   0     76m
+17:35:35.682      seguimiento-delivery-64f45c458b-mfl4g   1/1   Running   0     22m
+17:35:35.684      tienda-web-55bc78477d-jttnn             1/1   Running   0     22m
+17:35:35.847      Pedido creado antes de la falla: PAN-6b0b5738-0ccd5820
+17:35:35.849  (b) Trafico continuo de lectura y escritura (5 s antes de la falla)
+17:35:41.129  (c) Borrando el Pod api-pedidos-65d6548989-z4n8z
+17:35:47.433  (d) 2/2 replicas Ready en 6.30 s (Pod nuevo: api-pedidos-65d6548989-l9sbh)
+17:35:58.936  (e) Peticiones desde el borrado: 199  |  lecturas 200: 174  |  escrituras 201: 25  |  fallidas: 0 
+17:35:58.944  (f) Pedido previo a la falla: HTTP 200  |  pedidos confirmados en la prueba: 34, perdidos: 0
+17:35:58.951  === RESUMEN ===
+17:35:58.963  Recuperacion del Pod (s): min 6.30  prom 6.30  max 6.30
+17:35:58.964  Duracion del corte (s):   min 0.00  prom 0.00  max 0.00
+17:35:58.966  Peticiones: 199  fallidas: 0  pedidos perdidos: 0
+17:35:58.970  Fin 2026-11-28T17:35:58.970-05:00. Archivos: falla-api-keepalive75-log.txt, falla-api-keepalive75-resumen.csv, falla-api-keepalive75-trafico.csv

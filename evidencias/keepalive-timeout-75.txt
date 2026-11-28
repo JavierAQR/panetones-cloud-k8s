@@ -1,0 +1,5 @@
+Timeout de conexiones inactivas medido dentro de cada contenedor (imagenes api 0.2.1, tienda 0.1.1, seguimiento 0.1.1)
+Hora de Lima: 2026-11-28T17:36:36-0500
+api-pedidos | cmd: /usr/local/bin/python3.12 /usr/local/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --timeout-keep-alive 75 | el servidor cerro la conexion inactiva a los 75.0 s (monotonico) / 81.6 s (pared)
+tienda-web | cmd: /usr/local/bin/python3.12 /usr/local/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --timeout-keep-alive 75 | el servidor cerro la conexion inactiva a los 75.0 s (monotonico) / 81.7 s (pared)
+seguimiento-delivery | cmd: /usr/local/bin/python3.12 /usr/local/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --timeout-keep-alive 75 | el servidor cerro la conexion inactiva a los 75.0 s (monotonico) / 81.7 s (pared)
