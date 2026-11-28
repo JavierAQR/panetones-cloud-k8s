@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block contenido %}
+<h2>Seguimiento (simulado)</h2>
+<div class="card"><p>Código: {{ datos.id }}</p><p>Estado: <strong id="estado">{{ datos.estado }}</strong></p>
+<ol>{% for e in datos.historial %}<li>{{ e }}</li>{% endfor %}</ol></div>
+<p><a href="/">Volver a la tienda</a></p>
+{% endblock %}

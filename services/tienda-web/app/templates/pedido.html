@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block contenido %}
+<h2>¡Pedido registrado!</h2>
+<div class="card"><p>Código: <strong id="codigo">{{ pedido.id }}</strong></p>
+<p>Cliente: {{ pedido.cliente }}</p>
+<p>Subtotal: S/ {{ pedido.subtotal }}</p><p>Envío: S/ {{ pedido.envio }}</p>
+<p>Total: <strong id="total">S/ {{ pedido.total }}</strong></p></div>
+<p><a href="/rastrear?id={{ pedido.id | urlencode }}">Rastrear pedido</a></p>
+{% endblock %}

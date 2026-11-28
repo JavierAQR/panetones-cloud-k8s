@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block contenido %}
+<h2>Catálogo</h2>
+<div class="grid">
+{% for p in catalogo %}<div class="card"><strong>{{ p.nombre }}</strong><p>{{ p.detalle }}</p>S/ {{ p.precio }}</div>
+{% endfor %}</div>
+<h2>Haz tu pedido</h2>
+<form method="post" action="/comprar">
+<label for="cliente">Nombre</label><input id="cliente" name="cliente" required maxlength="200">
+<label for="direccion">Dirección</label><input id="direccion" name="direccion" required maxlength="200">
+<label for="producto">Panetón</label>
+<select id="producto" name="producto_id">{% for p in catalogo %}<option value="{{ p.id }}">{{ p.nombre }} (S/ {{ p.precio }})</option>{% endfor %}</select>
+<label for="cantidad">Cantidad</label><input id="cantidad" name="cantidad" type="number" min="1" max="100" value="1" required>
+<button>Pedir</button>
+</form>
+<h2>Rastrea tu pedido</h2>
+<form action="/rastrear"><label for="id">Código</label><input id="id" name="id" placeholder="PAN-..." required><button>Rastrear</button></form>
+{% endblock %}
