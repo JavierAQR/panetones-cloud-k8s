@@ -1,3 +1,16 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: redis-datos
+  namespace: panetones
+  labels:
+    app: redis
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 256Mi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -62,9 +75,10 @@ spec:
             capabilities:
               drop: ["ALL"]
       volumes:
-        # Sobrevive a un reinicio del contenedor, pero no al borrado del Pod.
+        # El volumen vive fuera del Pod: si el Pod se borra, el nuevo recupera los pedidos.
         - name: datos
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: redis-datos
 ---
 apiVersion: v1
 kind: Service

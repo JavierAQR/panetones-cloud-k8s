@@ -2,8 +2,8 @@
 
 Prototipo del proyecto final de Servicios Cloud (UTP): tienda de panetones con delivery en campaña navideña.
 
-**Estado: Fase 2.** Los 3 servicios y Redis corren en Kubernetes (minikube) con acceso por Ingress. HPA, monitoreo y
-prueba de carga llegan en las fases siguientes (por eso `monitoring/`, `loadtest/` y `docs/` están vacías).
+**Estado: Fase 3.** Los 3 servicios y Redis corren en Kubernetes (minikube) con acceso por Ingress y HPA en `api-pedidos`.
+Monitoreo y prueba de carga llegan en las fases siguientes (por eso `monitoring/`, `loadtest/` y `docs/` están vacías).
 
 ## Servicios
 
@@ -44,7 +44,7 @@ minikube image load panetones/tienda-web:0.1.0
 kubectl wait --namespace ingress-nginx --for=condition=ready pod --selector=app.kubernetes.io/component=controller --timeout=300s
 kubectl apply -f k8s/
 kubectl wait --namespace panetones --for=condition=available deployment --all --timeout=180s
-kubectl get pods,svc,ingress -n panetones
+kubectl get pods,svc,ingress,hpa,pvc -n panetones
 ```
 
 ### Abrir la tienda
@@ -58,9 +58,21 @@ Con el driver `docker` en Windows, la IP de `minikube ip` no es accesible desde 
 Si el puerto 80 está ocupado, usar en su lugar:
 `kubectl port-forward -n ingress-nginx service/ingress-nginx-controller 8080:80` y abrir <http://localhost:8080>.
 
+### Escalado automático (HPA)
+
+`api-pedidos` escala de 2 a 8 réplicas con objetivo de 60% de CPU sobre `requests.cpu` (200m), es decir 120m de media por Pod.
+
+```powershell
+kubectl get hpa -n panetones -w
+```
+
+Durante el primer minuto tras desplegar, `TARGETS` puede mostrar `<unknown>`: metrics-server aún no tiene muestras.
+Si continúa: `kubectl top pods -n panetones` y `kubectl describe hpa api-pedidos -n panetones`.
+Para bajar réplicas, el HPA espera 5 minutos (valor por defecto) y así evita oscilaciones.
+
 ### Apagar
 
-`minikube stop` conserva el clúster (los pedidos guardados en Redis pueden perderse); `minikube delete` lo elimina.
+`minikube stop` conserva el clúster y el volumen de Redis; `minikube delete` lo elimina todo, incluidos los pedidos.
 
 ## Ejecutar solo con Docker (PowerShell, con Docker Desktop iniciado)
 
@@ -101,8 +113,9 @@ docker network rm panetones-net
 
 ## Limitaciones
 
-- Redis tiene una sola réplica y volumen efímero (`emptyDir`): los pedidos sobreviven a la caída de `api-pedidos`,
-  pero se pierden si se borra el Pod de Redis. Caducan a las 24 h y Redis no tiene contraseña (solo es accesible en el clúster).
+- Redis tiene una sola réplica: mientras su Pod se recrea, los pedidos responden 503. Los datos están en un PVC, en el disco
+  del único nodo, y se graban cada segundo: una caída brusca puede perder el último segundo. Caducan a las 24 h.
+- Redis no tiene contraseña (solo es accesible dentro del clúster).
 - El seguimiento es simulado: acepta cualquier ID con formato válido, sin comprobar que el pedido exista.
 - Los precios están en `api-pedidos` (los que se cobran) y copiados en `tienda-web` (los que se muestran).
 - Las dependencias directas tienen versión fija; las transitivas y la imagen base no.

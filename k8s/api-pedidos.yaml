@@ -6,7 +6,8 @@ metadata:
   labels:
     app: api-pedidos
 spec:
-  replicas: 2
+  # Sin 'replicas': las decide el HPA (mínimo 2). Si se fijaran aquí, cada
+  # 'kubectl apply' desharía el escalado.
   selector:
     matchLabels:
       app: api-pedidos
