@@ -2,8 +2,8 @@
 
 Prototipo del proyecto final de Servicios Cloud (UTP): tienda de panetones con delivery en campaña navideña.
 
-**Estado: Fase 3.** Los 3 servicios y Redis corren en Kubernetes (minikube) con acceso por Ingress y HPA en `api-pedidos`.
-Monitoreo y prueba de carga llegan en las fases siguientes (por eso `monitoring/`, `loadtest/` y `docs/` están vacías).
+**Estado: Fase 4.** Los 3 servicios y Redis corren en Kubernetes (minikube) con acceso por Ingress, HPA en `api-pedidos`
+y prueba de carga con k6. El monitoreo llega en la fase siguiente (por eso `monitoring/` y `docs/` están vacías).
 
 ## Servicios
 
@@ -69,6 +69,25 @@ kubectl get hpa -n panetones -w
 Durante el primer minuto tras desplegar, `TARGETS` puede mostrar `<unknown>`: metrics-server aún no tiene muestras.
 Si continúa: `kubectl top pods -n panetones` y `kubectl describe hpa api-pedidos -n panetones`.
 Para bajar réplicas, el HPA espera 5 minutos (valor por defecto) y así evita oscilaciones.
+
+### Prueba de carga (k6)
+
+Requiere `k6` y `minikube tunnel` abierto. En dos ventanas de PowerShell, primero el registrador:
+
+```powershell
+# Ventana 1 (no sobrescribe: si el archivo ya existe, se detiene)
+powershell -ExecutionPolicy Bypass -File scripts\registrar-hpa.ps1 -Salida evidencias\hpa-timeline-2.csv
+```
+
+```powershell
+# Ventana 2, unos 20 s después. cmd /c evita que PowerShell 5.1 altere la codificación del archivo.
+# Cuidado: sobrescribe el .txt indicado.
+cmd /c "k6 run --quiet --no-color loadtest\k6-pedidos.js > evidencias\k6-resultado-2.txt 2>&1"
+```
+
+Rampa de 1 min hasta 10 usuarios virtuales, 4 min de meseta y 1 min de bajada (`-e VUS=` cambia N). Umbrales: p95 < 500 ms,
+errores < 1%. El registrador termina solo cuando el HPA vuelve al mínimo (unos 6 min después de k6).
+Los resultados de la ejecución oficial están en `evidencias/hpa-timeline.csv` y `evidencias/k6-resultado.txt`.
 
 ### Apagar
 
