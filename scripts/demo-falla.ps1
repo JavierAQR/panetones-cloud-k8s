@@ -9,7 +9,9 @@ param(
     [int]$Repeticiones = 1,
     [string]$Nombre = '',
     [string]$Carpeta = (Join-Path $PSScriptRoot '..\evidencias'),
-    [string]$Url = 'http://localhost'
+    [string]$Url = 'http://localhost',
+    # Para la demo: no espera a que el HPA vuelva al minimo, solo a que las replicas deseadas esten listas.
+    [switch]$EnVivo
 )
 [Threading.Thread]::CurrentThread.CurrentCulture = [Globalization.CultureInfo]::InvariantCulture
 Add-Type -AssemblyName System.Net.Http
@@ -38,7 +40,7 @@ function Get-Pods([string]$app) {
     if ($LASTEXITCODE -ne 0) { return }
     foreach ($p in (($t -join "`n") | ConvertFrom-Json).items) {
         $listo = @($p.status.conditions | Where-Object { $_.type -eq 'Ready' -and $_.status -eq 'True' }).Count -gt 0
-        [pscustomobject]@{ Nombre = $p.metadata.name; Listo = $listo; Borrando = [bool]$p.metadata.deletionTimestamp }
+        [pscustomobject]@{ Nombre = $p.metadata.name; Listo = $listo; Borrando = [bool]$p.metadata.deletionTimestamp; Creado = [string]$p.metadata.creationTimestamp }
     }
 }
 function Get-Hpa { ((kubectl get hpa api-pedidos -n $NS -o json --request-timeout=5s) -join "`n") | ConvertFrom-Json }
@@ -53,10 +55,11 @@ function Wait-Estable {
     $bien = 0; $ini = Get-Date
     while (((Get-Date) - $ini).TotalMinutes -lt 12) {
         $h = Get-Hpa; $a = @(Get-Pods 'api-pedidos'); $r = @(Get-Pods 'redis')
-        if ($a.Count -eq $h.spec.minReplicas -and $h.status.desiredReplicas -eq $h.spec.minReplicas -and
+        $meta = $(if ($EnVivo) { $h.status.desiredReplicas } else { $h.spec.minReplicas })
+        if ($a.Count -eq $meta -and $h.status.desiredReplicas -eq $meta -and
             @($a | Where-Object { $_.Listo -and -not $_.Borrando }).Count -eq $a.Count -and
             $r.Count -eq 1 -and $r[0].Listo -and -not $r[0].Borrando) { $bien++ } else { $bien = 0 }
-        if ($bien -ge 10) { return $true }
+        if ($bien -ge $(if ($EnVivo) { 2 } else { 10 })) { return $true }
         Start-Sleep 2
     }
     return $false
@@ -163,7 +166,20 @@ if ($Objetivo -ne 'alerta') {
         Start-Sleep 5
         $antes = @(Get-Pods $app)
         $deseadas = $(if ($Objetivo -eq 'api') { [int](Get-Hpa).status.desiredReplicas } else { 1 })
-        $victima = $antes[0].Nombre
+        if ($EnVivo -and $Objetivo -eq 'api') {
+            # Si el HPA sigue escalando, espera a que todas las replicas deseadas esten listas.
+            $lim = Get-Date
+            while (((Get-Date) - $lim).TotalSeconds -lt 60) {
+                $deseadas = [int](Get-Hpa).status.desiredReplicas
+                $antes = @(Get-Pods $app | Where-Object { -not $_.Borrando })
+                if ($antes.Count -eq $deseadas -and @($antes | Where-Object { $_.Listo }).Count -eq $deseadas) { break }
+                Start-Sleep 1
+            }
+        }
+        # Solo se borra un Pod listo y, entre ellos, el mas antiguo: el que de verdad atiende trafico.
+        $listos = @($antes | Where-Object { $_.Listo -and -not $_.Borrando } | Sort-Object Creado)
+        if ($listos.Count -lt $deseadas) { Write-Paso 'ABORTADO: no estan listas todas las replicas deseadas.'; Stop-Trafico $ctl; exit 1 }
+        $victima = $listos[0].Nombre
         Write-Paso "(c) Borrando el Pod $victima"
         $t0 = Get-Lima
         kubectl delete pod $victima -n $NS --wait=false | Out-Null

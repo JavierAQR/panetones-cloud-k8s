@@ -1,4 +1,18 @@
+# Python
 __pycache__/
 *.pyc
 .venv/
+# Secretos y credenciales
 .env
+.env.*
+*.pem
+*.key
+*.pfx
+kubeconfig*
+*secret*.yaml
+# Salidas de demo.ps1 (no son evidencia oficial)
+demo-salidas/
+# Sistema y editor
+.vscode/
+Thumbs.db
+desktop.ini

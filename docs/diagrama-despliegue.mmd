@@ -1,0 +1,59 @@
+flowchart TB
+    nav["Navegador / k6<br/>localhost, puerto 80"]
+
+    subgraph node["minikube, un solo nodo"]
+        subgraph ing["namespace ingress-nginx"]
+            ingress["Ingress NGINX"]
+        end
+
+        subgraph pan["namespace panetones"]
+            st(["Service<br/>tienda-web"]) --> pt["Pod tienda-web<br/>x1"]
+            sa(["Service<br/>api-pedidos"]) --> pa["Pods api-pedidos<br/>x2 a x8"]
+            ss(["Service<br/>seguimiento-delivery"]) --> ps["Pod seguimiento-delivery<br/>x1"]
+            sr(["Service<br/>redis"]) --> pr["Pod redis<br/>x1"]
+            pr --- pvc[("PVC redis-datos<br/>256 Mi")]
+            hpa{{"HPA: 60% CPU<br/>mín 2, máx 8"}}
+        end
+
+        ms["metrics-server<br/>(kube-system)"]
+
+        subgraph mon["namespace monitoring"]
+            prom["Prometheus"]
+            ksm["kube-state-metrics"]
+            am["Alertmanager"]
+            graf["Grafana"]
+        end
+
+        kubelet["kubelet / cAdvisor<br/>CPU y memoria"]
+    end
+
+    nav -->|"minikube tunnel :80"| ingress
+    ingress -->|"/ /comprar /rastrear"| st
+    ingress -->|"/pedidos"| sa
+    ingress -->|"/seguimiento"| ss
+    pt -->|"crea pedidos"| sa
+    pt -->|"consulta estado"| ss
+    pa -->|"guarda y lee"| sr
+
+    kubelet -.->|"CPU"| ms
+    ms -.->|"CPU"| hpa
+    hpa ==>|"ajusta réplicas"| pa
+
+    pt -.->|"/metrics"| prom
+    pa -.->|"/metrics"| prom
+    ps -.->|"/metrics"| prom
+    kubelet -.->|"métricas"| prom
+    ksm -.->|"réplicas y HPA"| prom
+    prom -.->|"alertas"| am
+    prom -.->|"consultas"| graf
+
+    classDef svc fill:#e6f0fc,stroke:#2370cd,color:#191919
+    classDef pod fill:#ffffff,stroke:#666666,color:#191919
+    classDef dato fill:#fff3d6,stroke:#b57a00,color:#191919
+    classDef ctrl fill:#fde8dc,stroke:#c4511a,color:#191919
+    classDef moni fill:#e0f5f0,stroke:#00806b,color:#191919
+    class st,sa,ss,sr svc
+    class pt,pa,ps,pr,nav,ingress pod
+    class pvc dato
+    class hpa,ms ctrl
+    class prom,ksm,am,graf,kubelet moni
