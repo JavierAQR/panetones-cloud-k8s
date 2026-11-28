@@ -1,0 +1,40 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: panetones
+  namespace: monitoring
+spec:
+  groups:
+    - name: panetones
+      rules:
+        # 70% > objetivo del HPA (60%): se dispara mientras el HPA aún no ha escalado
+        # y se resuelve sola cuando las réplicas nuevas bajan la media.
+        - alert: ApiPedidosCpuAlta
+          expr: |
+            100 * sum(rate(container_cpu_usage_seconds_total{namespace="panetones",pod=~"api-pedidos-.*",container="api-pedidos"}[1m])) / sum(kube_pod_container_resource_requests{namespace="panetones",pod=~"api-pedidos-.*",container="api-pedidos",resource="cpu"} * on (namespace, pod) group_left () (kube_pod_status_phase{namespace="panetones",phase="Running"} == 1)) > 70
+          for: 15s
+          # Sigue activa 1 min tras bajar del umbral: evita parpadeos y da tiempo a verla.
+          keep_firing_for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "CPU alta en api-pedidos"
+            description: "api-pedidos usa {{ $value | printf \"%.0f\" }}% de su CPU solicitada (umbral 70%) desde hace al menos 15 s. El HPA debería añadir réplicas; si la alerta sigue activa, revisa si llegó al máximo (8)."
+        - alert: ApiPedidosPocasReplicas
+          expr: |
+            (kube_deployment_status_replicas_available{namespace="panetones",deployment="api-pedidos"} < 2)
+            or absent(kube_deployment_status_replicas_available{namespace="panetones",deployment="api-pedidos"}) * 0
+          for: 30s
+          labels:
+            severity: critical
+          annotations:
+            summary: "api-pedidos con menos de 2 réplicas disponibles"
+            description: "api-pedidos tiene {{ $value | printf \"%.0f\" }} réplicas disponibles (mínimo 2) desde hace al menos 30 s. Se pierde la tolerancia a la caída de un Pod."
+        - alert: PanetonesReiniciosFrecuentes
+          expr: |
+            sum by (namespace, pod, container) (increase(kube_pod_container_status_restarts_total{namespace="panetones"}[10m])) > 2
+          labels:
+            severity: warning
+          annotations:
+            summary: "Reinicios frecuentes en {{ $labels.container }}"
+            description: "El contenedor {{ $labels.container }} del Pod {{ $labels.pod }} se reinició unas {{ $value | printf \"%.0f\" }} veces en los últimos 10 minutos. Revisa con: kubectl logs -n panetones {{ $labels.pod }} --previous"

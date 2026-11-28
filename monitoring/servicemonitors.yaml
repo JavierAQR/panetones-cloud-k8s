@@ -1,0 +1,48 @@
+# Prometheus lee /metrics por el Service interno (no por el Ingress) y descubre cada Pod.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: api-pedidos
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [panetones]
+  selector:
+    matchLabels:
+      app: api-pedidos
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: tienda-web
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [panetones]
+  selector:
+    matchLabels:
+      app: tienda-web
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: seguimiento-delivery
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [panetones]
+  selector:
+    matchLabels:
+      app: seguimiento-delivery
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

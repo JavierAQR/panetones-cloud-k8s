@@ -2,8 +2,8 @@
 
 Prototipo del proyecto final de Servicios Cloud (UTP): tienda de panetones con delivery en campaña navideña.
 
-**Estado: Fase 4.** Los 3 servicios y Redis corren en Kubernetes (minikube) con acceso por Ingress, HPA en `api-pedidos`
-y prueba de carga con k6. El monitoreo llega en la fase siguiente (por eso `monitoring/` y `docs/` están vacías).
+**Estado: Fase 5.** Los 3 servicios y Redis corren en Kubernetes (minikube) con acceso por Ingress, HPA en `api-pedidos`,
+prueba de carga con k6 y monitoreo con Prometheus y Grafana (`docs/` está vacía hasta la fase siguiente).
 
 ## Servicios
 
@@ -89,6 +89,44 @@ Rampa de 1 min hasta 10 usuarios virtuales, 4 min de meseta y 1 min de bajada (`
 errores < 1%. El registrador termina solo cuando el HPA vuelve al mínimo (unos 6 min después de k6).
 Los resultados de la ejecución oficial están en `evidencias/hpa-timeline.csv` y `evidencias/k6-resultado.txt`.
 
+### Monitoreo (Prometheus, Grafana y Alertmanager)
+
+Requiere `helm`. El chart tiene versión fija; la contraseña de Grafana se genera sola y no está en el repositorio.
+
+```powershell
+helm upgrade --install kps kube-prometheus-stack --repo https://prometheus-community.github.io/helm-charts --version 94.2.0 -n monitoring --create-namespace -f monitoring/values-kube-prometheus.yaml --wait --timeout 12m
+kubectl apply -k monitoring/
+kubectl get pods -n monitoring
+```
+
+Para abrirlos, cada `port-forward` en su propia ventana de PowerShell (dejarlas abiertas):
+
+```powershell
+kubectl port-forward -n monitoring svc/kps-grafana 3001:80
+```
+
+```powershell
+kubectl port-forward -n monitoring svc/kps-prometheus 9090:9090
+```
+
+```powershell
+kubectl port-forward -n monitoring svc/kps-alertmanager 9093:9093
+```
+
+- Grafana: <http://localhost:3001/d/panetones> (3001 para no chocar con otro Grafana en el 3000). Usuario `admin`; contraseña:
+
+```powershell
+$b64 = kubectl get secret -n monitoring kps-grafana -o jsonpath='{.data.admin-password}'
+[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b64))
+```
+
+- Prometheus: <http://localhost:9090/targets> y <http://localhost:9090/alerts>
+- Alertmanager: <http://localhost:9093>
+
+Alertas (`monitoring/alert-rules.yaml`): `ApiPedidosCpuAlta` (CPU > 70% del request), `ApiPedidosPocasReplicas` (menos de 2
+disponibles) y `PanetonesReiniciosFrecuentes` (más de 2 reinicios en 10 min). El dashboard se edita en
+`monitoring/grafana-dashboard.json` y se vuelve a aplicar con `kubectl apply -k monitoring/`.
+
 ### Apagar
 
 `minikube stop` conserva el clúster y el volumen de Redis; `minikube delete` lo elimina todo, incluidos los pedidos.
@@ -138,3 +176,5 @@ docker network rm panetones-net
 - El seguimiento es simulado: acepta cualquier ID con formato válido, sin comprobar que el pedido exista.
 - Los precios están en `api-pedidos` (los que se cobran) y copiados en `tienda-web` (los que se muestran).
 - Las dependencias directas tienen versión fija; las transitivas y la imagen base no.
+- Prometheus y Alertmanager guardan sus datos en el Pod (24 h como máximo): si el Pod se recrea, se pierde el historial.
+- Alertmanager no envía correos ni mensajes: las alertas se ven en su web.

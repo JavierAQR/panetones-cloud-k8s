@@ -1,0 +1,88 @@
+# Valores mínimos de kube-prometheus-stack (chart 94.2.0) para minikube.
+fullnameOverride: kps
+
+# Solo se usan nuestras reglas (alert-rules.yaml) y nuestro dashboard.
+defaultRules:
+  create: false
+
+# En minikube escuchan solo en 127.0.0.1 del nodo (darían targets DOWN) o no se usan en el dashboard.
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeProxy:
+  enabled: false
+kubeApiServer:
+  enabled: false
+coreDns:
+  enabled: false
+nodeExporter:
+  enabled: false
+
+# kubelet (cAdvisor): CPU y memoria de los contenedores.
+kubelet:
+  serviceMonitor:
+    interval: 15s
+    cAdvisorInterval: 15s
+    probes: false
+
+# kube-state-metrics: réplicas, reinicios, requests y estado del HPA.
+kube-state-metrics:
+  resources:
+    requests: {cpu: 10m, memory: 48Mi}
+    limits: {cpu: 100m, memory: 128Mi}
+
+prometheusOperator:
+  # Sin webhook de admisión: menos Pods. Las reglas se validan en Prometheus (/rules).
+  admissionWebhooks:
+    enabled: false
+  tls:
+    enabled: false
+  resources:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {cpu: 200m, memory: 192Mi}
+  prometheusConfigReloader:
+    resources:
+      requests: {cpu: 5m, memory: 24Mi}
+      limits: {cpu: 50m, memory: 64Mi}
+
+prometheus:
+  prometheusSpec:
+    retention: 24h
+    retentionSize: 1GB
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    # Acepta los ServiceMonitor y PrometheusRule de monitoring/ sin la etiqueta "release".
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests: {cpu: 100m, memory: 320Mi}
+      limits: {cpu: 500m, memory: 900Mi}
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests: {cpu: 10m, memory: 32Mi}
+      limits: {cpu: 100m, memory: 128Mi}
+
+grafana:
+  # Sin adminPassword: el chart genera una aleatoria en un Secret y no queda en git.
+  defaultDashboardsEnabled: false
+  defaultDashboardsTimezone: browser
+  testFramework:
+    enabled: false
+  # Sin peticiones a internet (estadísticas, actualizaciones).
+  grafana.ini:
+    analytics:
+      check_for_updates: false
+      check_for_plugin_updates: false
+      reporting_enabled: false
+  resources:
+    requests: {cpu: 50m, memory: 192Mi}
+    limits: {cpu: 500m, memory: 512Mi}
+  sidecar:
+    resources:
+      requests: {cpu: 5m, memory: 64Mi}
+      limits: {cpu: 100m, memory: 160Mi}
