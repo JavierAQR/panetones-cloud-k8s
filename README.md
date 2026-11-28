@@ -2,8 +2,8 @@
 
 Prototipo del proyecto final de Servicios Cloud (UTP): tienda de panetones con delivery en campaña navideña.
 
-**Estado: Fase 5.** Los 3 servicios y Redis corren en Kubernetes (minikube) con acceso por Ingress, HPA en `api-pedidos`,
-prueba de carga con k6 y monitoreo con Prometheus y Grafana (`docs/` está vacía hasta la fase siguiente).
+**Estado: Fase 6.** Los 3 servicios y Redis corren en Kubernetes (minikube) con acceso por Ingress, HPA en `api-pedidos`,
+prueba de carga con k6, monitoreo con Prometheus y Grafana, y pruebas de falla (`docs/` está vacía hasta la fase siguiente).
 
 ## Servicios
 
@@ -126,6 +126,22 @@ $b64 = kubectl get secret -n monitoring kps-grafana -o jsonpath='{.data.admin-pa
 Alertas (`monitoring/alert-rules.yaml`): `ApiPedidosCpuAlta` (CPU > 70% del request), `ApiPedidosPocasReplicas` (menos de 2
 disponibles) y `PanetonesReiniciosFrecuentes` (más de 2 reinicios en 10 min). El dashboard se edita en
 `monitoring/grafana-dashboard.json` y se vuelve a aplicar con `kubectl apply -k monitoring/`.
+
+### Prueba de falla
+
+Requiere `minikube tunnel` abierto (y, para `alerta`, los `port-forward` de 9090 y 9093). No cambia el HPA, las alertas ni el nodo.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\demo-falla.ps1 -Objetivo api
+powershell -ExecutionPolicy Bypass -File scripts\demo-falla.ps1 -Objetivo redis
+```
+
+- `-Objetivo api`: borra un Pod de `api-pedidos` con tráfico continuo. `-Objetivo redis`: borra el Pod de Redis.
+- `-Objetivo alerta`: mantiene 1 réplica disponible hasta que se dispara `ApiPedidosPocasReplicas`. Protege un Pod y borra
+  los reemplazos antes de que estén listos (unas 50 eliminaciones).
+- `-Repeticiones N` repite, y espera a que el clúster se estabilice entre ejecuciones.
+- Guarda en `evidencias/` un log, un resumen y el detalle del tráfico, con fecha en el nombre. Nunca sobrescribe.
+- La serie oficial está en `evidencias/falla-*`.
 
 ### Apagar
 

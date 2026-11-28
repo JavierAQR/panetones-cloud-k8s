@@ -1,0 +1,4 @@
+ejecucion,hora_lima,pod_borrado,pod_nuevo,replicas_deseadas,recuperacion_s,peticiones,lecturas_200,escrituras_201,fallidas,codigos_fallidos,corte_s,primer_fallo_s,vuelve_s,pedido_previo_http,pedidos_confirmados,pedidos_perdidos
+1,2026-11-28T16:18:06.650-05:00,redis-6c5d6dcf95-ttbm4,redis-6c5d6dcf95-h7qq2,1,2.16,101,80,12,9,503x9,3.16,0.19,3.36,200,21,0
+2,2026-11-28T16:18:44.513-05:00,redis-6c5d6dcf95-h7qq2,redis-6c5d6dcf95-l8vfr,1,2.04,99,78,11,10,503x10,3.25,0.13,3.38,200,20,0
+3,2026-11-28T16:19:22.331-05:00,redis-6c5d6dcf95-l8vfr,redis-6c5d6dcf95-s42mw,1,2.15,97,77,11,9,503x9,3.13,0.14,3.27,200,20,0

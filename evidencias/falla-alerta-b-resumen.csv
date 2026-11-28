@@ -1,0 +1,25 @@
+hora_lima,seg,estado_alerta,en_alertmanager,replicas_disponibles,otras_alertas
+2026-11-28T16:20:06.830-05:00,0.0,inactive,0,1,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:20:10.549-05:00,3.7,inactive,0,1,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:20:14.368-05:00,7.5,inactive,0,1,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:20:18.232-05:00,11.4,inactive,0,1,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:20:22.093-05:00,15.3,pending,0,1,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:20:25.992-05:00,19.2,pending,0,1,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:20:29.861-05:00,23.0,pending,0,1,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:20:33.702-05:00,26.9,pending,0,1,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:20:37.511-05:00,30.7,pending,0,1,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:20:41.365-05:00,34.5,pending,0,1,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:20:45.397-05:00,38.4,pending,0,1,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:20:48.334-05:00,41.5,pending,0,1,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:20:52.175-05:00,45.3,pending,0,1,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:20:56.105-05:00,49.2,firing,1,1,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:20:59.606-05:00,52.9,firing,1,1,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:21:03.039-05:00,56.3,firing,1,2,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:21:06.415-05:00,59.7,firing,1,2,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:21:09.788-05:00,63.1,firing,1,2,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:21:13.207-05:00,66.5,firing,1,2,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:21:16.625-05:00,69.9,firing,1,2,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:21:19.993-05:00,73.3,firing,1,2,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:21:23.354-05:00,76.7,firing,1,2,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:21:26.716-05:00,80.0,firing,1,2,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+2026-11-28T16:21:30.093-05:00,83.4,inactive,0,2,ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive

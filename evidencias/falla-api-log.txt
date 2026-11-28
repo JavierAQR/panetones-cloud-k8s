@@ -1,0 +1,81 @@
+16:14:02.332  === PRUEBA falla-api  objetivo=api  repeticiones=5  2026-11-28T16:14:02.323-05:00 (hora de Lima) ===
+16:14:02.337  --- Ejecucion 1 de 5 ---
+16:14:02.338  Esperando un estado estable...
+16:14:23.042  (a) Estado inicial
+16:14:23.133      HPA api-pedidos: cpu=9%/60% deseadas=2 actuales=2
+16:14:23.216      api-pedidos-69655ddf44-j95fq            1/1   Running   0     92s
+16:14:23.218      api-pedidos-69655ddf44-td2qm            1/1   Running   0     105m
+16:14:23.219      redis-6c5d6dcf95-ttbm4                  1/1   Running   0     39s
+16:14:23.220      seguimiento-delivery-75cfbf7b8c-9nt58   1/1   Running   0     105m
+16:14:23.221      tienda-web-867b44d6d5-s9kl7             1/1   Running   0     105m
+16:14:23.310      Pedido creado antes de la falla: PAN-6b0b4430-73151427
+16:14:23.311  (b) Trafico continuo de lectura y escritura (5 s antes de la falla)
+16:14:28.516  (c) Borrando el Pod api-pedidos-69655ddf44-j95fq
+16:14:34.932  (d) 2/2 replicas Ready en 6.41 s (Pod nuevo: api-pedidos-69655ddf44-jh826)
+16:14:45.208  (e) Peticiones desde el borrado: 182  |  lecturas 200: 158  |  escrituras 201: 24  |  fallidas: 0 
+16:14:45.276  (f) Pedido previo a la falla: HTTP 200  |  pedidos confirmados en la prueba: 33, perdidos: 0
+16:14:45.280  --- Ejecucion 2 de 5 ---
+16:14:45.280  Esperando un estado estable...
+16:15:05.841  (a) Estado inicial
+16:15:05.920      HPA api-pedidos: cpu=10%/60% deseadas=2 actuales=2
+16:15:06.002      api-pedidos-69655ddf44-jh826            1/1   Running   0     37s
+16:15:06.003      api-pedidos-69655ddf44-td2qm            1/1   Running   0     106m
+16:15:06.004      redis-6c5d6dcf95-ttbm4                  1/1   Running   0     80s
+16:15:06.005      seguimiento-delivery-75cfbf7b8c-9nt58   1/1   Running   0     106m
+16:15:06.007      tienda-web-867b44d6d5-s9kl7             1/1   Running   0     106m
+16:15:06.136      Pedido creado antes de la falla: PAN-6b0b445a-e5221919
+16:15:06.138  (b) Trafico continuo de lectura y escritura (5 s antes de la falla)
+16:15:11.317  (c) Borrando el Pod api-pedidos-69655ddf44-jh826
+16:15:18.212  (d) 2/2 replicas Ready en 6.89 s (Pod nuevo: api-pedidos-69655ddf44-vvkm7)
+16:15:28.964  (e) Peticiones desde el borrado: 191  |  lecturas 200: 165  |  escrituras 201: 26  |  fallidas: 0 
+16:15:29.043  (f) Pedido previo a la falla: HTTP 200  |  pedidos confirmados en la prueba: 35, perdidos: 0
+16:15:29.045  --- Ejecucion 3 de 5 ---
+16:15:29.046  Esperando un estado estable...
+16:15:49.738  (a) Estado inicial
+16:15:49.819      HPA api-pedidos: cpu=15%/60% deseadas=2 actuales=2
+16:15:49.900      api-pedidos-69655ddf44-td2qm            1/1   Running   0     107m
+16:15:49.901      api-pedidos-69655ddf44-vvkm7            1/1   Running   0     38s
+16:15:49.902      redis-6c5d6dcf95-ttbm4                  1/1   Running   0     2m3s
+16:15:49.903      seguimiento-delivery-75cfbf7b8c-9nt58   1/1   Running   0     107m
+16:15:49.905      tienda-web-867b44d6d5-s9kl7             1/1   Running   0     107m
+16:15:50.037      Pedido creado antes de la falla: PAN-6b0b4484-e6959d5f
+16:15:50.039  (b) Trafico continuo de lectura y escritura (5 s antes de la falla)
+16:15:55.217  (c) Borrando el Pod api-pedidos-69655ddf44-td2qm
+16:16:01.660  (d) 2/2 replicas Ready en 6.44 s (Pod nuevo: api-pedidos-69655ddf44-dbftn)
+16:16:13.532  (e) Peticiones desde el borrado: 198  |  lecturas 200: 171  |  escrituras 201: 27  |  fallidas: 0 
+16:16:13.608  (f) Pedido previo a la falla: HTTP 200  |  pedidos confirmados en la prueba: 36, perdidos: 0
+16:16:13.610  --- Ejecucion 4 de 5 ---
+16:16:13.611  Esperando un estado estable...
+16:16:34.220  (a) Estado inicial
+16:16:34.308      HPA api-pedidos: cpu=%/60% deseadas=2 actuales=2
+16:16:34.388      api-pedidos-69655ddf44-dbftn            1/1   Running   0     39s
+16:16:34.389      api-pedidos-69655ddf44-vvkm7            1/1   Running   0     85s
+16:16:34.390      redis-6c5d6dcf95-ttbm4                  1/1   Running   0     2m50s
+16:16:34.391      seguimiento-delivery-75cfbf7b8c-9nt58   1/1   Running   0     107m
+16:16:34.392      tienda-web-867b44d6d5-s9kl7             1/1   Running   0     107m
+16:16:34.526      Pedido creado antes de la falla: PAN-6b0b44b3-5b77e0df
+16:16:34.527  (b) Trafico continuo de lectura y escritura (5 s antes de la falla)
+16:16:39.704  (c) Borrando el Pod api-pedidos-69655ddf44-dbftn
+16:16:46.198  (d) 2/2 replicas Ready en 6.49 s (Pod nuevo: api-pedidos-69655ddf44-gns4h)
+16:16:56.624  (e) Peticiones desde el borrado: 178  |  lecturas 200: 154  |  escrituras 201: 24  |  fallidas: 0 
+16:16:56.658  (f) Pedido previo a la falla: HTTP 200  |  pedidos confirmados en la prueba: 33, perdidos: 0
+16:16:56.660  --- Ejecucion 5 de 5 ---
+16:16:56.661  Esperando un estado estable...
+16:17:17.237  (a) Estado inicial
+16:17:17.321      HPA api-pedidos: cpu=16%/60% deseadas=2 actuales=2
+16:17:17.399      api-pedidos-69655ddf44-gns4h            1/1   Running   0     37s
+16:17:17.400      api-pedidos-69655ddf44-vvkm7            1/1   Running   0     2m7s
+16:17:17.401      redis-6c5d6dcf95-ttbm4                  1/1   Running   0     3m32s
+16:17:17.402      seguimiento-delivery-75cfbf7b8c-9nt58   1/1   Running   0     108m
+16:17:17.403      tienda-web-867b44d6d5-s9kl7             1/1   Running   0     108m
+16:17:17.499      Pedido creado antes de la falla: PAN-6b0b44dd-c9cc0664
+16:17:17.500  (b) Trafico continuo de lectura y escritura (5 s antes de la falla)
+16:17:22.676  (c) Borrando el Pod api-pedidos-69655ddf44-gns4h
+16:17:29.622  (d) 2/2 replicas Ready en 6.94 s (Pod nuevo: api-pedidos-69655ddf44-vvtbn)
+16:17:39.959  (e) Peticiones desde el borrado: 188  |  lecturas 200: 163  |  escrituras 201: 25  |  fallidas: 0 
+16:17:40.043  (f) Pedido previo a la falla: HTTP 200  |  pedidos confirmados en la prueba: 34, perdidos: 0
+16:17:40.045  === RESUMEN ===
+16:17:40.052  Recuperacion del Pod (s): min 6.41  prom 6.64  max 6.94
+16:17:40.053  Duracion del corte (s):   min 0.00  prom 0.00  max 0.00
+16:17:40.054  Peticiones: 937  fallidas: 0  pedidos perdidos: 0
+16:17:40.055  Fin 2026-11-28T16:17:40.055-05:00. Archivos: falla-api-log.txt, falla-api-resumen.csv, falla-api-trafico.csv

@@ -1,0 +1,55 @@
+16:17:40.501  === PRUEBA falla-redis  objetivo=redis  repeticiones=3  2026-11-28T16:17:40.481-05:00 (hora de Lima) ===
+16:17:40.506  --- Ejecucion 1 de 3 ---
+16:17:40.507  Esperando un estado estable...
+16:18:01.205  (a) Estado inicial
+16:18:01.298      HPA api-pedidos: cpu=20%/60% deseadas=2 actuales=2
+16:18:01.382      api-pedidos-69655ddf44-vvkm7            1/1   Running   0     2m50s
+16:18:01.383      api-pedidos-69655ddf44-vvtbn            1/1   Running   0     38s
+16:18:01.384      redis-6c5d6dcf95-ttbm4                  1/1   Running   0     4m15s
+16:18:01.385      seguimiento-delivery-75cfbf7b8c-9nt58   1/1   Running   0     109m
+16:18:01.386      tienda-web-867b44d6d5-s9kl7             1/1   Running   0     109m
+16:18:01.541      Pedido creado antes de la falla: PAN-6b0b4508-52686ce8
+16:18:01.543  (b) Trafico continuo de lectura y escritura (5 s antes de la falla)
+16:18:06.648  (c) Borrando el Pod redis-6c5d6dcf95-ttbm4
+16:18:08.812  (d) 1/1 replicas Ready en 2.16 s (Pod nuevo: redis-6c5d6dcf95-h7qq2)
+16:18:18.435  (e) Peticiones desde el borrado: 101  |  lecturas 200: 80  |  escrituras 201: 12  |  fallidas: 9 503x9
+16:18:18.439      Corte: 3.16 s (primer fallo a los 0.19 s, servicio de vuelta a los 3.36 s)
+16:18:18.511  (f) Pedido previo a la falla: HTTP 200  |  pedidos confirmados en la prueba: 21, perdidos: 0
+16:18:18.518  --- Ejecucion 2 de 3 ---
+16:18:18.520  Esperando un estado estable...
+16:18:39.125  (a) Estado inicial
+16:18:39.204      HPA api-pedidos: cpu=20%/60% deseadas=2 actuales=2
+16:18:39.284      api-pedidos-69655ddf44-vvkm7            1/1   Running   0     3m31s
+16:18:39.285      api-pedidos-69655ddf44-vvtbn            1/1   Running   0     79s
+16:18:39.286      redis-6c5d6dcf95-h7qq2                  1/1   Running   0     33s
+16:18:39.288      seguimiento-delivery-75cfbf7b8c-9nt58   1/1   Running   0     109m
+16:18:39.289      tienda-web-867b44d6d5-s9kl7             1/1   Running   0     109m
+16:18:39.415      Pedido creado antes de la falla: PAN-6b0b4531-d87d7406
+16:18:39.417  (b) Trafico continuo de lectura y escritura (5 s antes de la falla)
+16:18:44.511  (c) Borrando el Pod redis-6c5d6dcf95-h7qq2
+16:18:46.551  (d) 1/1 replicas Ready en 2.04 s (Pod nuevo: redis-6c5d6dcf95-l8vfr)
+16:18:56.259  (e) Peticiones desde el borrado: 99  |  lecturas 200: 78  |  escrituras 201: 11  |  fallidas: 10 503x10
+16:18:56.261      Corte: 3.25 s (primer fallo a los 0.13 s, servicio de vuelta a los 3.38 s)
+16:18:56.333  (f) Pedido previo a la falla: HTTP 200  |  pedidos confirmados en la prueba: 20, perdidos: 0
+16:18:56.334  --- Ejecucion 3 de 3 ---
+16:18:56.335  Esperando un estado estable...
+16:19:16.926  (a) Estado inicial
+16:19:17.005      HPA api-pedidos: cpu=9%/60% deseadas=2 actuales=2
+16:19:17.084      api-pedidos-69655ddf44-vvkm7            1/1   Running   0     4m8s
+16:19:17.086      api-pedidos-69655ddf44-vvtbn            1/1   Running   0     116s
+16:19:17.087      redis-6c5d6dcf95-l8vfr                  1/1   Running   0     33s
+16:19:17.088      seguimiento-delivery-75cfbf7b8c-9nt58   1/1   Running   0     110m
+16:19:17.089      tienda-web-867b44d6d5-s9kl7             1/1   Running   0     110m
+16:19:17.224      Pedido creado antes de la falla: PAN-6b0b4556-c617d6ed
+16:19:17.225  (b) Trafico continuo de lectura y escritura (5 s antes de la falla)
+16:19:22.329  (c) Borrando el Pod redis-6c5d6dcf95-l8vfr
+16:19:24.479  (d) 1/1 replicas Ready en 2.15 s (Pod nuevo: redis-6c5d6dcf95-s42mw)
+16:19:33.796  (e) Peticiones desde el borrado: 97  |  lecturas 200: 77  |  escrituras 201: 11  |  fallidas: 9 503x9
+16:19:33.798      Corte: 3.13 s (primer fallo a los 0.14 s, servicio de vuelta a los 3.27 s)
+16:19:33.874  (f) Pedido previo a la falla: HTTP 200  |  pedidos confirmados en la prueba: 20, perdidos: 0
+16:19:33.876  === RESUMEN ===
+16:19:33.880  Recuperacion del Pod (s): min 2.04  prom 2.12  max 2.16
+16:19:33.880  Duracion del corte (s):   min 3.13  prom 3.18  max 3.25
+16:19:33.885  Servicio de vuelta tras el borrado (s): min 3.27  prom 3.34  max 3.38
+16:19:33.885  Peticiones: 297  fallidas: 28  pedidos perdidos: 0
+16:19:33.888  Fin 2026-11-28T16:19:33.888-05:00. Archivos: falla-redis-log.txt, falla-redis-resumen.csv, falla-redis-trafico.csv

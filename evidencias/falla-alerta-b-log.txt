@@ -1,0 +1,26 @@
+16:19:40.319  === PRUEBA falla-alerta-b  objetivo=alerta  repeticiones=1  2026-11-28T16:19:40.310-05:00 (hora de Lima) ===
+16:20:01.000  Estado inicial
+16:20:01.089      HPA api-pedidos: cpu=9%/60% deseadas=2 actuales=2
+16:20:01.177      api-pedidos-69655ddf44-vvkm7            1/1   Running   0     4m51s
+16:20:01.178      api-pedidos-69655ddf44-vvtbn            1/1   Running   0     2m39s
+16:20:01.179      redis-6c5d6dcf95-s42mw                  1/1   Running   0     38s
+16:20:01.181      seguimiento-delivery-75cfbf7b8c-9nt58   1/1   Running   0     111m
+16:20:01.181      tienda-web-867b44d6d5-s9kl7             1/1   Running   0     111m
+16:20:01.485  Pod protegido, no se borra y sigue atendiendo: api-pedidos-69655ddf44-vvkm7
+16:20:06.837  t=  0.0s  disponibles=1  alerta=inactive alertmanager=0 otras: ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+16:20:22.095  t= 15.3s  disponibles=1  alerta=pending alertmanager=0 otras: ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+16:20:56.107  t= 49.2s  disponibles=1  alerta=firing alertmanager=1 otras: ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+16:20:56.112  FIRING en Prometheus y Alertmanager a los 49.2 s. critical
+16:20:56.114  Se deja de borrar: el ReplicaSet debe recuperar solo.
+16:21:30.094  t= 83.4s  disponibles=2  alerta=inactive alertmanager=0 otras: ApiPedidosCpuAlta=inactive PanetonesReiniciosFrecuentes=inactive
+16:21:30.097  Alerta=inactive a los 83.6 s. Pods borrados en total: 52. Algun reemplazo llego a Ready: False
+16:21:47.515  Peticiones: 1136  lecturas 200: 984  escrituras 201: 152  fallidas: 0 
+16:21:47.567  Pedido previo: HTTP 200  |  confirmados: 161, perdidos: 0
+16:21:47.568  Estado final
+16:21:47.646      HPA api-pedidos: cpu=30%/60% deseadas=2 actuales=2
+16:21:47.727      api-pedidos-69655ddf44-hvjwd            1/1   Running   0     50s
+16:21:47.728      api-pedidos-69655ddf44-vvkm7            1/1   Running   0     6m37s
+16:21:47.729      redis-6c5d6dcf95-s42mw                  1/1   Running   0     2m24s
+16:21:47.730      seguimiento-delivery-75cfbf7b8c-9nt58   1/1   Running   0     113m
+16:21:47.732      tienda-web-867b44d6d5-s9kl7             1/1   Running   0     113m
+16:21:47.734  Fin 2026-11-28T16:21:47.734-05:00. Archivos: falla-alerta-b-log.txt, falla-alerta-b-resumen.csv, falla-alerta-b-trafico.csv
