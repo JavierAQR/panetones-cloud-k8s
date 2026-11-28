@@ -1,16 +1,22 @@
 """api-pedidos: recibe pedidos y calcula el total, con un costo de CPU configurable."""
 import asyncio
+import json
 import os
 import secrets
+import socket
 import time
-from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from pydantic import BaseModel, Field, StringConstraints
+from redis.asyncio import Redis
+from redis.asyncio.retry import Retry
+from redis.backoff import NoBackoff
+from redis.exceptions import RedisError
 
 CPU_WORK_MS = int(os.getenv("CPU_WORK_MS", "50"))
 if not 0 <= CPU_WORK_MS <= 10_000:
@@ -24,7 +30,9 @@ PRECIOS = {
     "premium": Decimal("45.00"),
 }
 ENVIO = Decimal("8.00")
-MAX_PEDIDOS = 10_000
+REDIS_URL = os.getenv("REDIS_URL", "redis://redis:6379/0")
+TTL_PEDIDO = 24 * 3600  # los pedidos caducan: la prueba de carga no llena Redis
+INSTANCIA = socket.gethostname()  # en Kubernetes es el nombre del Pod
 
 app = FastAPI(title="api-pedidos")
 PETICIONES = Counter("http_requests_total", "Peticiones HTTP", ["method", "route", "status"])
@@ -38,6 +46,7 @@ async def medir(request: Request, call_next):
     try:
         respuesta = await call_next(request)
         status = respuesta.status_code
+        respuesta.headers["X-Instancia"] = INSTANCIA  # qué réplica respondió
         return respuesta
     finally:
         # Plantilla de la ruta y no la URL real: evita una serie por cada pedido.
@@ -70,18 +79,30 @@ class PedidoNuevo(BaseModel):
     items: list[Item] = Field(min_length=1, max_length=20)
 
 
-# Almacenamiento en memoria, aislado en dos funciones para poder cambiarlo por Redis.
-_pedidos: OrderedDict[str, dict] = OrderedDict()
+# Los pedidos viven en Redis, fuera del Pod: cualquier réplica puede leerlos.
+# Tiempos cortos y un solo reintento: si Redis cae se responde 503 pronto.
+# /health no consulta Redis: reiniciar la API no arreglaría una caída de Redis.
+_redis = Redis.from_url(
+    REDIS_URL,
+    decode_responses=True,
+    socket_connect_timeout=1,
+    socket_timeout=1,
+    retry=Retry(NoBackoff(), 1),
+)
 
 
-def guardar_pedido(pedido: dict) -> None:
-    _pedidos[pedido["id"]] = pedido
-    if len(_pedidos) > MAX_PEDIDOS:
-        _pedidos.popitem(last=False)
+async def guardar_pedido(pedido: dict) -> None:
+    await _redis.set(f"pedido:{pedido['id']}", json.dumps(pedido), ex=TTL_PEDIDO)
 
 
-def buscar_pedido(pedido_id: str) -> dict | None:
-    return _pedidos.get(pedido_id)
+async def buscar_pedido(pedido_id: str) -> dict | None:
+    datos = await _redis.get(f"pedido:{pedido_id}")
+    return json.loads(datos) if datos else None
+
+
+@app.exception_handler(RedisError)
+async def redis_caido(request: Request, exc: RedisError):
+    return JSONResponse({"detail": "Almacén de pedidos no disponible"}, status_code=503)
 
 
 # Un solo hilo de cálculo: no bloquea el event loop (/health sigue respondiendo)
@@ -120,13 +141,13 @@ async def crear_pedido(datos: PedidoNuevo):
         "total": f"{subtotal + ENVIO:.2f}",
         "cpu_ms": round(cpu_ms, 1),
     }
-    guardar_pedido(pedido)
+    await guardar_pedido(pedido)
     return pedido
 
 
 @app.get("/pedidos/{pedido_id}")
 async def obtener_pedido(pedido_id: str):
-    pedido = buscar_pedido(pedido_id)
+    pedido = await buscar_pedido(pedido_id)
     if pedido is None:
         raise HTTPException(404, "Pedido no encontrado")
     return pedido

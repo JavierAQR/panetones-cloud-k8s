@@ -1,0 +1,47 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: panetones
+  namespace: panetones
+spec:
+  ingressClassName: nginx
+  rules:
+    # Sin host: funciona con http://localhost sin editar el archivo hosts de Windows.
+    # Solo se publican estas rutas: /metrics y /health quedan dentro del clúster.
+    - http:
+        paths:
+          - path: /
+            pathType: Exact
+            backend:
+              service:
+                name: tienda-web
+                port:
+                  name: http
+          - path: /comprar
+            pathType: Exact
+            backend:
+              service:
+                name: tienda-web
+                port:
+                  name: http
+          - path: /rastrear
+            pathType: Exact
+            backend:
+              service:
+                name: tienda-web
+                port:
+                  name: http
+          - path: /pedidos
+            pathType: Prefix
+            backend:
+              service:
+                name: api-pedidos
+                port:
+                  name: http
+          - path: /seguimiento
+            pathType: Prefix
+            backend:
+              service:
+                name: seguimiento-delivery
+                port:
+                  name: http

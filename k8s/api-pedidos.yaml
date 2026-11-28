@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-pedidos
+  namespace: panetones
+  labels:
+    app: api-pedidos
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api-pedidos
+  template:
+    metadata:
+      labels:
+        app: api-pedidos
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api-pedidos
+          image: panetones/api-pedidos:0.2.0
+          # La imagen es local (minikube image load): no se busca en Docker Hub.
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: CPU_WORK_MS
+              value: "50"
+            - name: REDIS_URL
+              value: "redis://redis:6379/0"
+          resources:
+            requests:
+              cpu: 200m
+              memory: 96Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          # readiness: si falla, el Pod deja de recibir tráfico.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+          # liveness: si falla 3 veces, se reinicia el contenedor.
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          # Espera a que el Service retire el Pod antes de apagarlo: no se pierden peticiones.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-pedidos
+  namespace: panetones
+  labels:
+    app: api-pedidos
+spec:
+  selector:
+    app: api-pedidos
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
