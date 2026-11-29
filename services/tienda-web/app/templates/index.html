@@ -1,17 +1,35 @@
 {% extends "base.html" %}{% block contenido %}
-<h2>Catálogo</h2>
-<div class="grid">
-{% for p in catalogo %}<div class="card"><strong>{{ p.nombre }}</strong><p>{{ p.detalle }}</p>S/ {{ p.precio }}</div>
+<div class="portada">
+<div><h1>La Navidad empieza con un panetón en la mesa</h1>
+<p>Elige entre cuatro recetas y recíbelo en la puerta de tu casa.</p>
+<a class="boton claro" href="#catalogo">Ver panetones</a></div>
+<img src="/static/portada.jpg" alt="Panetón cortado sobre un plato blanco, con un árbol de Navidad al fondo">
+</div>
+<section id="catalogo"><div class="ancho">
+<h2>Nuestros panetones</h2>
+<div class="grilla">
+{% for p in catalogo %}<article>
+<img src="/static/{{ p.id }}.jpg" alt="{{ p.nombre }}">
+<h3>{{ p.nombre }}</h3><p>{{ p.detalle }}</p>
+<div class="fila"><span>S/ {{ p.precio }}</span><a href="/?producto={{ p.id }}#pedido" aria-label="Pedir {{ p.nombre }}">Pedir</a></div>
+</article>
 {% endfor %}</div>
-<h2>Haz tu pedido</h2>
+</div></section>
+<section id="pedido" class="pedido"><div class="ancho dos">
+<div><h2>Haz tu pedido</h2>
+<p>Completa tus datos y te daremos un código para seguir el reparto. El envío de S/ 8.00 se suma al confirmar.</p></div>
 <form method="post" action="/comprar">
-<label for="cliente">Nombre</label><input id="cliente" name="cliente" required maxlength="200">
-<label for="direccion">Dirección</label><input id="direccion" name="direccion" required maxlength="200">
-<label for="producto">Panetón</label>
-<select id="producto" name="producto_id">{% for p in catalogo %}<option value="{{ p.id }}">{{ p.nombre }} (S/ {{ p.precio }})</option>{% endfor %}</select>
-<label for="cantidad">Cantidad</label><input id="cantidad" name="cantidad" type="number" min="1" max="100" value="1" required>
-<button>Pedir</button>
+<label>Nombre<input name="cliente" required maxlength="200" autocomplete="name"></label>
+<label>Dirección de entrega<input name="direccion" required maxlength="200" autocomplete="street-address"></label>
+<div class="par">
+<label>Panetón<select name="producto_id">{% for p in catalogo %}<option value="{{ p.id }}"{% if p.id == elegido %} selected{% endif %}>{{ p.nombre }} (S/ {{ p.precio }})</option>{% endfor %}</select></label>
+<label>Cantidad<input name="cantidad" type="number" min="1" max="100" value="1" required></label>
+</div>
+<button>Confirmar pedido</button>
 </form>
-<h2>Rastrea tu pedido</h2>
-<form action="/rastrear"><label for="id">Código</label><input id="id" name="id" placeholder="PAN-..." required><button>Rastrear</button></form>
+</div></section>
+<section id="rastreo" class="rastreo"><div class="ancho">
+<h2>¿Dónde está tu pedido?</h2>
+<form action="/rastrear"><label><span class="oculto">Código de pedido</span><input name="id" placeholder="Código PAN-..." required></label><button>Rastrear</button></form>
+</div></section>
 {% endblock %}

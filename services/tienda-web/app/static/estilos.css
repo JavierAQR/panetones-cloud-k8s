@@ -1,0 +1,76 @@
+@font-face{font-family:Caslon;src:url(caslon.woff2) format("woff2");font-display:swap}
+:root{--rojo:#a51c2b;--rojo-osc:#861420;--pino:#17402f;--tinta:#231f1c;--gris:#68615b;--linea:#e2ddd6;--fondo:#f6f3ee}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 "Segoe UI",system-ui,sans-serif;color:var(--tinta);background:#fff}
+h1,h2,.marca{font-family:Caslon,Georgia,serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.3rem,4.4vw,3.8rem)}
+h2{font-size:clamp(1.7rem,2.6vw,2.3rem)}
+p{margin:0}
+a{color:inherit}
+img{display:block;width:100%;object-fit:cover}
+.ancho{width:min(1160px,100% - 40px);margin-inline:auto}
+.aviso{background:var(--pino);color:#fff;text-align:center;font-size:.875rem;padding:7px 20px}
+.cab .ancho{display:flex;align-items:center;justify-content:space-between;gap:12px 32px;flex-wrap:wrap;padding-block:20px}
+.marca{font-size:1.5rem;color:var(--rojo);text-decoration:none}
+nav{display:flex;gap:28px}
+nav a{text-decoration:none;font-size:.95rem}
+nav a:hover{color:var(--rojo)}
+.portada{display:grid;grid-template-columns:5fr 6fr;background:var(--rojo);color:#fff}
+.portada>div{padding:56px clamp(24px,4vw,64px) 56px max(20px,calc((100vw - 1160px)/2));align-self:center}
+.portada p{margin:20px 0 32px;font-size:1.1rem;max-width:36ch}
+.portada img{height:100%;min-height:340px;max-height:580px}
+.boton,button{display:inline-block;font:600 1rem/1 "Segoe UI",system-ui,sans-serif;padding:16px 28px;border:0;border-radius:0;background:var(--rojo);color:#fff;text-decoration:none;cursor:pointer}
+.boton:hover,button:hover{background:var(--rojo-osc)}
+.boton.claro{background:#fff;color:var(--rojo)}
+.boton.claro:hover{background:var(--fondo)}
+:focus-visible{outline:2px solid var(--pino);outline-offset:2px}
+.portada :focus-visible,.rastreo :focus-visible{outline-color:#fff}
+section{padding-block:clamp(52px,7vw,88px)}
+.grilla{display:grid;grid-template-columns:repeat(4,1fr);gap:40px 24px;margin-top:36px}
+.grilla img{aspect-ratio:4/5;height:auto}
+.grilla img[src*=clasico]{object-position:88%}
+.grilla h3{font-size:1.06rem;font-weight:600;margin:16px 0 2px}
+.grilla p{color:var(--gris);font-size:.95rem}
+.fila{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}
+.fila a{color:var(--rojo);font-weight:600;text-underline-offset:4px}
+.pedido{background:var(--fondo)}
+.dos{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(32px,6vw,96px)}
+.dos p{color:var(--gris);margin-top:14px;max-width:38ch}
+form{display:grid;gap:18px}
+label{display:grid;gap:6px;font-size:.92rem;font-weight:600}
+input,select{font:inherit;font-weight:400;color:inherit;width:100%;height:50px;padding:0 14px;border:1px solid #c9c1b7;border-radius:0;background:#fff}
+.par{display:grid;grid-template-columns:1fr 110px;gap:16px}
+.rastreo{background:var(--pino);color:#fff}
+.rastreo .ancho{display:flex;gap:28px 64px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rastreo form{display:flex;gap:0;flex:1 1 320px;max-width:540px}
+.rastreo label{flex:1;display:block;position:relative;min-width:0}
+.rastreo input{color:var(--tinta);border:0}
+.rastreo button{height:50px;padding-block:0}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hoja{max-width:640px;margin-inline:auto;min-height:38vh;overflow-wrap:anywhere}
+.hoja>p{margin-top:14px;color:var(--gris)}
+dl{margin:32px 0;display:grid;grid-template-columns:auto 1fr;border-top:1px solid var(--linea)}
+dt,dd{margin:0;padding:13px 0;border-bottom:1px solid var(--linea)}
+dd{text-align:right;padding-left:24px;font-variant-numeric:tabular-nums}
+.total{font-weight:700;font-size:1.15rem}
+.acciones{display:flex;gap:16px 28px;align-items:center;flex-wrap:wrap;margin-top:32px}
+.pasos{list-style:none;padding:0;margin:36px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pasos li{border-top:4px solid var(--linea);padding-top:12px;color:var(--gris);font-size:.95rem}
+.pasos .hecho{border-color:var(--pino);color:var(--tinta)}
+.pasos .actual{font-weight:700}
+footer{padding-block:36px;font-size:.84rem;color:var(--gris)}
+summary{cursor:pointer;margin-top:8px}
+footer ul{padding-left:18px;margin:10px 0}
+@media(max-width:900px){
+.grilla{grid-template-columns:1fr 1fr}
+.dos,.portada{grid-template-columns:1fr}
+.portada>div{padding:44px 20px}
+.portada img{order:-1;min-height:0;height:60vw}
+}
+@media(max-width:520px){
+.grilla{gap:32px 14px}
+nav{gap:20px}
+.pasos{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

@@ -7,6 +7,7 @@ from urllib.parse import quote
 
 import httpx
 from fastapi import FastAPI, Form, Request, Response
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
@@ -21,6 +22,8 @@ CATALOGO = [
     {"id": "integral", "nombre": "Panetón integral", "detalle": "Harina integral y frutos secos", "precio": "27.50"},
     {"id": "premium", "nombre": "Panetón premium", "detalle": "Edición navideña en lata", "precio": "45.00"},
 ]
+NOMBRES = {p["id"]: p["nombre"] for p in CATALOGO}
+PASOS = [("RECIBIDO", "Recibido"), ("EN_PREPARACION", "En preparación"), ("EN_REPARTO", "En reparto"), ("ENTREGADO", "Entregado")]
 
 
 @asynccontextmanager
@@ -31,6 +34,7 @@ async def ciclo_de_vida(app: FastAPI):
 
 
 app = FastAPI(title="tienda-web", lifespan=ciclo_de_vida)
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 plantillas = Jinja2Templates(directory=Path(__file__).parent / "templates")
 PETICIONES = Counter("http_requests_total", "Peticiones HTTP", ["method", "route", "status"])
 DURACION = Histogram("http_request_duration_seconds", "Duración HTTP", ["method", "route"])
@@ -70,8 +74,9 @@ def error(request: Request, status: int, mensaje: str):
 
 
 @app.get("/")
-async def inicio(request: Request):
-    return pagina(request, "index.html", catalogo=CATALOGO)
+async def inicio(request: Request, producto: str = ""):
+    # "Pedir" en el catálogo recarga con el panetón ya elegido (sin JavaScript).
+    return pagina(request, "index.html", catalogo=CATALOGO, elegido=producto)
 
 
 @app.post("/comprar")
@@ -96,7 +101,7 @@ async def comprar(
         pedido = r.json()
     except httpx.HTTPError:
         return error(request, 503, "No pudimos registrar tu pedido. Inténtalo en unos segundos.")
-    return pagina(request, "pedido.html", 201, pedido=pedido)
+    return pagina(request, "pedido.html", 201, pedido=pedido, nombres=NOMBRES)
 
 
 @app.get("/rastrear")
@@ -112,4 +117,4 @@ async def rastrear(request: Request, id: str = ""):
         datos = r.json()
     except httpx.HTTPError:
         return error(request, 503, "El seguimiento no está disponible. Inténtalo en unos segundos.")
-    return pagina(request, "seguimiento.html", datos=datos)
+    return pagina(request, "seguimiento.html", datos=datos, pasos=PASOS)

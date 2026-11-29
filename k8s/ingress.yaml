@@ -17,6 +17,13 @@ spec:
                 name: tienda-web
                 port:
                   name: http
+          - path: /static
+            pathType: Prefix
+            backend:
+              service:
+                name: tienda-web
+                port:
+                  name: http
           - path: /comprar
             pathType: Exact
             backend:

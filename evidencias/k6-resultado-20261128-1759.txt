@@ -1,0 +1,43 @@
+time="2026-11-28T18:48:00-05:00" level=info msg="INICIO 2026-11-28T23:48:00.963Z VUS=12 URL=http://localhost" source=console
+time="2026-11-28T18:54:01-05:00" level=info msg="FIN 2026-11-28T23:54:01.754Z" source=console
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration
+    ✓ 'p(95)<500' p(95)=189.86ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 6542    18.132323/s
+    checks_succeeded...: 100.00% 6542 out of 6542
+    checks_failed......: 0.00%   0 out of 6542
+
+    ✓ status 201
+    ✓ devuelve id
+
+    HTTP
+    http_req_duration..............: avg=102.25ms min=40.03ms med=97.47ms p(90)=157.92ms p(95)=189.86ms p(99)=252.27ms max=312.08ms
+      { expected_response:true }...: avg=102.25ms min=40.03ms med=97.47ms p(90)=157.92ms p(95)=189.86ms p(99)=252.27ms max=312.08ms
+    http_req_failed................: 0.00%  0 out of 3271
+    http_reqs......................: 3271   9.066162/s
+
+    EXECUTION
+    iteration_duration.............: avg=1.1s     min=1.04s   med=1.09s   p(90)=1.15s    p(95)=1.19s    p(99)=1.25s    max=1.31s   
+    iterations.....................: 3271   9.066162/s
+    vus............................: 1      min=0         max=12
+    vus_max........................: 12     min=12        max=12
+
+    NETWORK
+    data_received..................: 1.3 MB 3.5 kB/s
+    data_sent......................: 712 kB 2.0 kB/s
+
+
+

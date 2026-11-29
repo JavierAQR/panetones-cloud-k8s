@@ -1,8 +1,13 @@
 {% extends "base.html" %}{% block contenido %}
-<h2>¡Pedido registrado!</h2>
-<div class="card"><p>Código: <strong id="codigo">{{ pedido.id }}</strong></p>
-<p>Cliente: {{ pedido.cliente }}</p>
-<p>Subtotal: S/ {{ pedido.subtotal }}</p><p>Envío: S/ {{ pedido.envio }}</p>
-<p>Total: <strong id="total">S/ {{ pedido.total }}</strong></p></div>
-<p><a href="/rastrear?id={{ pedido.id | urlencode }}">Rastrear pedido</a></p>
+<section><div class="ancho"><div class="hoja">
+<h2>Gracias, {{ pedido.cliente }}</h2>
+<p>Tu pedido quedó registrado. Guarda este código para rastrearlo: <strong id="codigo">{{ pedido.id }}</strong></p>
+<dl>
+<dt>{% for i in pedido['items'] %}{{ nombres.get(i.producto_id, i.producto_id) }} × {{ i.cantidad }}{% endfor %}</dt><dd>S/ {{ pedido.subtotal }}</dd>
+<dt>Envío</dt><dd>S/ {{ pedido.envio }}</dd>
+<dt class="total">Total</dt><dd class="total" id="total">S/ {{ pedido.total }}</dd>
+<dt>Entrega en</dt><dd>{{ pedido.direccion }}</dd>
+</dl>
+<div class="acciones"><a class="boton" href="/rastrear?id={{ pedido.id | urlencode }}">Rastrear pedido</a><a href="/">Volver a la tienda</a></div>
+</div></div></section>
 {% endblock %}

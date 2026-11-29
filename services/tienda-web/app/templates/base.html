@@ -4,18 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tienda de panetones</title>
-<style>
-body{font-family:system-ui,sans-serif;max-width:820px;margin:auto;padding:16px;background:#fff8ef;color:#3a2317}
-h1 a{color:#9b1c1c;text-decoration:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.card{background:#fff;border:1px solid #ecd9c0;border-radius:8px;padding:14px}
-form{display:grid;gap:8px;max-width:420px}
-input,select,button{font:inherit;padding:8px}
-button{background:#9b1c1c;color:#fff;border:0;border-radius:6px;cursor:pointer}
-</style>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/estilos.css?v=0.2.0">
 </head>
 <body>
-<h1><a href="/">Tienda de panetones</a></h1>
-{% block contenido %}{% endblock %}
+<div class="aviso">Envío a domicilio por S/ 8.00 en todos los pedidos</div>
+<header class="cab"><div class="ancho">
+<a class="marca" href="/">Tienda de panetones</a>
+<nav aria-label="Principal"><a href="/#catalogo">Panetones</a><a href="/#pedido">Pedir</a><a href="/#rastreo">Rastrear</a></nav>
+</div></header>
+<main>{% block contenido %}{% endblock %}</main>
+<footer><div class="ancho">
+<p>Proyecto académico de Servicios Cloud, UTP. Tienda de demostración: no se realizan ventas reales.</p>
+<details><summary>Créditos de las fotografías</summary>
+<ul>
+<li>N i c o l a (Fiumicino, Italia), <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>:
+<a href="https://commons.wikimedia.org/wiki/File:Panettone_-_Nicolettone_2017_-_IMG_7092_(31752504105).jpg">portada</a>,
+<a href="https://commons.wikimedia.org/wiki/File:Homemade_Panettone_IMG_2507_(15895550849).jpg">clásico</a>,
+<a href="https://commons.wikimedia.org/wiki/File:Panettone_IMG_3621_(32264769918).jpg">integral</a> y
+<a href="https://commons.wikimedia.org/wiki/File:Nicol-Ettone_2011_edition_-_IMG_2261_(6527569819).jpg">premium</a>.</li>
+<li>Francesc Fort, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>: <a href="https://commons.wikimedia.org/wiki/File:Panettone_Ra%C3%BAl_Asencio.jpg">chocolate</a>.</li>
+</ul>
+<p>Vía Wikimedia Commons. Se redujo su tamaño y se muestran recortadas. Las fotos son ilustrativas.</p></details>
+</div></footer>
 </body>
 </html>

@@ -51,10 +51,10 @@ minikube addons enable metrics-server
 # 2. Imágenes
 docker build -t panetones/api-pedidos:0.2.1 services/api-pedidos
 docker build -t panetones/seguimiento-delivery:0.1.1 services/seguimiento-delivery
-docker build -t panetones/tienda-web:0.1.1 services/tienda-web
+docker build -t panetones/tienda-web:0.2.0 services/tienda-web
 minikube image load panetones/api-pedidos:0.2.1
 minikube image load panetones/seguimiento-delivery:0.1.1
-minikube image load panetones/tienda-web:0.1.1
+minikube image load panetones/tienda-web:0.2.0
 
 # 3. Aplicación (el namespace va primero por orden alfabético: 00-)
 kubectl wait --namespace ingress-nginx --for=condition=ready pod --selector=app.kubernetes.io/component=controller --timeout=300s
@@ -162,7 +162,7 @@ docker network create panetones-net
 docker run -d --name redis --network panetones-net redis:8.2.11-alpine
 docker run -d --name api-pedidos --network panetones-net -p 127.0.0.1:8001:8000 -e CPU_WORK_MS=50 panetones/api-pedidos:0.2.1
 docker run -d --name seguimiento-delivery --network panetones-net -p 127.0.0.1:8002:8000 panetones/seguimiento-delivery:0.1.1
-docker run -d --name tienda-web --network panetones-net -p 127.0.0.1:8000:8000 panetones/tienda-web:0.1.1
+docker run -d --name tienda-web --network panetones-net -p 127.0.0.1:8000:8000 panetones/tienda-web:0.2.0
 Start-Sleep 5
 8000, 8001, 8002 | ForEach-Object { Invoke-RestMethod "http://localhost:$_/health" } | Format-List
 $cuerpo = '{"cliente":"Ana","direccion":"Av. Lima 1","items":[{"producto_id":"clasico","cantidad":2}]}'

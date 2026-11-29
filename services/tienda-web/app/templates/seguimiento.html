@@ -1,6 +1,11 @@
 {% extends "base.html" %}{% block contenido %}
-<h2>Seguimiento (simulado)</h2>
-<div class="card"><p>Código: {{ datos.id }}</p><p>Estado: <strong id="estado">{{ datos.estado }}</strong></p>
-<ol>{% for e in datos.historial %}<li>{{ e }}</li>{% endfor %}</ol></div>
-<p><a href="/">Volver a la tienda</a></p>
+<section><div class="ancho"><div class="hoja">
+<h2>Seguimiento de tu pedido</h2>
+<p>Código {{ datos.id }}. Estado: <strong id="estado">{{ dict(pasos).get(datos.estado, datos.estado) }}</strong></p>
+<ol class="pasos">
+{% for clave, texto in pasos %}<li class="{% if clave in datos.historial %}hecho{% endif %}{% if clave == datos.estado %} actual{% endif %}"{% if clave == datos.estado %} aria-current="step"{% endif %}>{{ texto }}</li>
+{% endfor %}</ol>
+<p>El avance del reparto es simulado.</p>
+<div class="acciones"><a class="boton" href="/rastrear?id={{ datos.id | urlencode }}">Actualizar</a><a href="/">Volver a la tienda</a></div>
+</div></div></section>
 {% endblock %}

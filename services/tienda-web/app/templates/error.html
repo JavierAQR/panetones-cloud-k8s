@@ -1,3 +1,7 @@
 {% extends "base.html" %}{% block contenido %}
-<div class="card"><p id="error">{{ mensaje }}</p></div><p><a href="/">Volver a la tienda</a></p>
+<section><div class="ancho"><div class="hoja">
+<h2>No pudimos completar la solicitud</h2>
+<p id="error">{{ mensaje }}</p>
+<div class="acciones"><a class="boton" href="/">Volver a la tienda</a></div>
+</div></div></section>
 {% endblock %}
