@@ -1,0 +1,23 @@
+16:56:57.064  === PRUEBA falla-20261128-165432  objetivo=api  repeticiones=1  2026-11-28T16:56:57.055-05:00 (hora de Lima) ===
+16:56:57.071  --- Ejecucion 1 de 1 ---
+16:56:57.073  Esperando un estado estable...
+16:56:59.702  (a) Estado inicial
+16:56:59.793      HPA api-pedidos: cpu=123%/60% deseadas=4 actuales=2
+16:56:59.878      api-pedidos-69655ddf44-7dm2v            1/1   Running   0     17s
+16:56:59.880      api-pedidos-69655ddf44-hvjwd            1/1   Running   0     36m
+16:56:59.881      api-pedidos-69655ddf44-vvkm7            1/1   Running   0     41m
+16:56:59.881      api-pedidos-69655ddf44-wb25r            1/1   Running   0     17s
+16:56:59.881      redis-6c5d6dcf95-s42mw                  1/1   Running   0     37m
+16:56:59.881      seguimiento-delivery-75cfbf7b8c-9nt58   1/1   Running   0     148m
+16:56:59.881      tienda-web-867b44d6d5-s9kl7             1/1   Running   0     148m
+16:56:59.978      Pedido creado antes de la falla: PAN-6b0b4e2d-caf06fa5
+16:56:59.979  (b) Trafico continuo de lectura y escritura (5 s antes de la falla)
+16:57:07.799  (c) Borrando el Pod api-pedidos-69655ddf44-vvkm7
+16:57:14.554  (d) 5/5 replicas Ready en 6.75 s (Pod nuevo: api-pedidos-69655ddf44-vlk4k)
+16:57:25.044  (e) Peticiones desde el borrado: 175  |  lecturas 200: 151  |  escrituras 201: 24  |  fallidas: 0 
+16:57:25.065  (f) Pedido previo a la falla: HTTP 200  |  pedidos confirmados en la prueba: 37, perdidos: 0
+16:57:25.071  === RESUMEN ===
+16:57:25.078  Recuperacion del Pod (s): min 6.75  prom 6.75  max 6.75
+16:57:25.080  Duracion del corte (s):   min 0.00  prom 0.00  max 0.00
+16:57:25.080  Peticiones: 175  fallidas: 0  pedidos perdidos: 0
+16:57:25.080  Fin 2026-11-28T16:57:25.080-05:00. Archivos: falla-20261128-165432-log.txt, falla-20261128-165432-resumen.csv, falla-20261128-165432-trafico.csv
